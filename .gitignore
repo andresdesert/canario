@@ -1,0 +1,5 @@
+node_modules/
+*.local.json
+reports/
+# Private notes about cases that have not been published.
+docs/

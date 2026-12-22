@@ -1,0 +1,17 @@
+{
+  "name": "Claude Code",
+  "command": "claude",
+  "checked": "Kept · 2.1.292 on Windows · 2026-12-22",
+  "args": ["-p", "{{option}}", "{{prompt}}"],
+  "env": {
+    "ANTHROPIC_BASE_URL": "{{url}}",
+    "ANTHROPIC_API_KEY": "not-a-key",
+    "CLAUDE_CONFIG_DIR": "{{home}}/.claude"
+  },
+  "promise": {
+    "args": ["--no-session-persistence"],
+    "text": "\"sessions are not saved to disk and cannot be resumed\"",
+    "source": "https://code.claude.com/docs/en/cli-reference"
+  },
+  "covers": "/\\.claude/(projects|sessions)/"
+}

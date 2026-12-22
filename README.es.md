@@ -1,0 +1,108 @@
+# Canario
+
+**Un programa dice que no guarda lo que escribís. Canario lo comprueba.**
+
+[English](README.md)
+
+Muchas herramientas de terminal tienen una opción para no dejar historial: `--no-session`, `--ephemeral`, `--no-session-persistence`. Se usan para pedidos con datos de clientes, claves o cosas que uno prefiere no conservar. Si la opción deja de funcionar, nada se ve distinto.
+
+Canario escribe una palabra única en el programa, lo deja terminar y después busca esa palabra en el disco.
+
+```sh
+node canario.mjs codex
+```
+
+Hacen falta Node.js 22.15 o posterior y el programa que quieras probar. No hay paquetes que instalar, y las herramientas de IA corren contra un modelo falso en tu propia computadora, sin cuenta ni costo.
+
+## Cómo decide
+
+Cada prueba son tres corridas. Cada una recibe una carpeta de usuario vacía y una palabra nueva.
+
+| Corrida | Opción | Para qué sirve |
+|---|---|---|
+| A1 | puesta | ¿Queda la palabra en el disco? |
+| B | sin poner | ¿Esta prueba ve dónde escribe el programa? Acá la palabra **tiene** que aparecer |
+| A2 | puesta | ¿Se repite lo de A1? |
+
+| Resultado | Código de salida | Qué significa |
+|---|---:|---|
+| `KEPT` | 0 | Cumple: la palabra estaba en el disco sin la opción, y en ninguna de las dos corridas con ella |
+| `BROKEN` | 2 | No cumple: la palabra quedó en el disco en A1, en A2 o en las dos |
+| `INCONCLUSIVE` | 3 | La prueba no pudo saberlo, y dice por qué |
+| Error | 1 | No se pudo usar el programa o la receta |
+
+Siempre dan `INCONCLUSIVE`: que la corrida B no encuentre nada, que el programa se caiga o se quede sin tiempo, que el pedido no llegue al modelo falso, o que haya un archivo que no se puede abrir, como un zip.
+
+Los códigos de salida sirven para integración continua: una promesa que el mes pasado se cumplía no se rompe en silencio con una actualización.
+
+## Resultados hasta ahora
+
+| Receta | Opción | Resultado |
+|---|---|---|
+| `codex` | `--ephemeral` | Cumple · 0.180.0-alpha.5 en Windows · 2026-12-22 |
+| `claude-code` | `--no-session-persistence` | Cumple · 2.1.292 en Windows · 2026-12-22 |
+| `gcloud` | `CLOUDSDK_CORE_DISABLE_FILE_LOGGING` | Cumple · SDK 594.0.0 en Linux · 2026-12-22 |
+| `goose` | `--no-session` | Todavía sin correr con esta receta |
+
+## Dónde busca
+
+En todos los archivos de la carpeta de usuario temporal, la de trabajo y la de temporales:
+
+- texto común, en mayúsculas, UTF-16, hexadecimal, base64 y escapes Unicode
+- adentro de gzip, zlib, zstd y brotli
+- en SQLite, fila por fila, y en filas borradas que siguen en el archivo
+- palabras cortadas, como en un título, y partidas en varias líneas, como en un registro de *streaming*
+
+El programa probado recibe sus propios `HOME`, `USERPROFILE`, `APPDATA`, `LOCALAPPDATA`, `XDG_*` y carpetas temporales, y ninguna otra variable tuya. Las claves de API de tu entorno quedan afuera.
+
+## Opciones
+
+| Opción | Para qué |
+|---|---|
+| `--report archivo.md` | Guardar el informe |
+| `--json archivo.json` | Guardar los datos |
+| `--command ruta` | Programa a correr, si no está en el PATH |
+| `--also carpeta` | Buscar también en una carpeta real. Solo se lee, y solo cuentan los archivos que cambiaron durante la corrida |
+| `--timeout segundos` | Tiempo para cada corrida, 60 si no se indica |
+| `--list` | Mostrar las recetas |
+
+## Tu propia receta
+
+```json
+{
+  "name": "Mi herramienta",
+  "command": "mitool",
+  "args": ["ask", "{{option}}", "{{prompt}}"],
+  "env": { "OPENAI_BASE_URL": "{{url}}/v1", "OPENAI_API_KEY": "not-a-key" },
+  "promise": {
+    "args": ["--no-history"],
+    "text": "\"history is not saved\"",
+    "source": "https://example.com/docs"
+  }
+}
+```
+
+Se corre con `node canario.mjs mi-herramienta.json`. Si el programa no llama a un modelo, agregá `"provider": false`.
+
+Dos campos opcionales mantienen justo el juicio. `"covers": "/sessions/"` limita la prueba a lo que la promesa dice de verdad. `"documented": { "paths": "/logs/", "source": "…" }` enumera lugares donde el proyecto avisa que guarda datos. Las dos clases de coincidencia se muestran en el informe y no cuentan.
+
+**Una receta ejecuta un programa en tu computadora.** Leela antes de correr una que escribió otra persona.
+
+## Límites
+
+- Un resultado vale para una versión, un sistema y un comando.
+- La corrida B prueba que Canario ve **un** lugar donde el programa escribe, no todos. Un segundo lugar fuera de las carpetas revisadas pasaría de largo.
+- No ve texto cifrado, codificaciones raras, el registro de Windows ni lo que un programa escriba más de un segundo después de terminar.
+- Redirige el modelo, no la red. El programa puede hacer otras conexiones, y Canario no dice nada de lo que un proveedor guarda en sus servidores.
+
+## Pruebas
+
+```sh
+npm test
+```
+
+Las pruebas usan un asistente chico que rompe su promesa de diecisiete maneras, y otros que se caen, se cuelgan o escriben donde no se ve. Tres de esas maneras salen de una revisión a ciegas: el revisor leyó solo esta página, escribió ocho fugas y anotó qué esperaba antes de correrlas. Tres pasaron de largo en la versión 0.1. Ahora son parte de las pruebas.
+
+---
+
+Dirigido por [Andrés Simahan](https://andres-simahan.web.app/) y construido con agentes de IA · Apache-2.0

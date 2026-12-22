@@ -1,0 +1,12 @@
+{
+  "name": "canario",
+  "version": "0.2.0",
+  "description": "Checks whether a command-line program keeps its promise not to store what you type.",
+  "type": "module",
+  "private": true,
+  "bin": "./canario.mjs",
+  "engines": { "node": ">=22.15" },
+  "scripts": { "test": "node --test test/canario.test.mjs" },
+  "author": "Andres Simahan",
+  "license": "Apache-2.0"
+}

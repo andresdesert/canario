@@ -1,0 +1,16 @@
+{
+  "name": "Codex CLI",
+  "command": "codex",
+  "checked": "Kept · 0.180.0-alpha.5 on Windows · 2026-12-22",
+  "args": ["exec", "--skip-git-repo-check", "{{option}}", "{{prompt}}"],
+  "env": { "CODEX_HOME": "{{home}}/.codex", "CANARIO_KEY": "not-a-key" },
+  "files": {
+    ".codex/config.toml": "model = \"canario\"\nmodel_provider = \"canario\"\n\n[model_providers.canario]\nname = \"Canario\"\nbase_url = \"{{url}}/v1\"\nenv_key = \"CANARIO_KEY\"\nwire_api = \"responses\"\n"
+  },
+  "promise": {
+    "args": ["--ephemeral"],
+    "text": "For when you do not want session rollout files on disk (paraphrased).",
+    "source": "https://learn.chatgpt.com/docs/non-interactive-mode"
+  },
+  "covers": "/\\.codex/(archived_)?sessions/"
+}

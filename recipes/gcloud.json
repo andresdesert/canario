@@ -1,0 +1,12 @@
+{
+  "name": "Google Cloud CLI",
+  "command": "gcloud",
+  "checked": "Kept · SDK 594.0.0 on Linux · 2026-12-22",
+  "provider": false,
+  "args": ["config", "list", "--filter={{canary}}"],
+  "promise": {
+    "env": { "CLOUDSDK_CORE_DISABLE_FILE_LOGGING": "true" },
+    "text": "\"If True, gcloud will not store logs to a file.\"",
+    "source": "https://cloud.google.com/sdk/gcloud/reference/config/set"
+  }
+}
