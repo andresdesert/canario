@@ -31,7 +31,7 @@ Cada prueba son tres corridas. Cada una recibe una carpeta de usuario vacía y u
 | `INCONCLUSIVE` | 3 | La prueba no pudo saberlo, y dice por qué |
 | Error | 1 | No se pudo usar el programa o la receta |
 
-Siempre dan `INCONCLUSIVE`: que la corrida B no encuentre nada, que el programa se caiga o se quede sin tiempo, que el pedido no llegue al modelo falso, o que haya un archivo que no se puede abrir, como un zip.
+Nada de esto puede terminar en `KEPT`: que la corrida B no encuentre nada, que el programa se caiga o se quede sin tiempo, que el pedido no llegue al modelo falso, o que haya un archivo que no se puede abrir, como un zip. Si la palabra apareció con la opción puesta, el resultado es `BROKEN` de todos modos.
 
 Los códigos de salida sirven para integración continua: una promesa que el mes pasado se cumplía no se rompe en silencio con una actualización.
 
@@ -53,7 +53,7 @@ En todos los archivos de la carpeta de usuario temporal, la de trabajo y la de t
 - en SQLite, fila por fila, y en filas borradas que siguen en el archivo
 - palabras cortadas, como en un título, y partidas en varias líneas, como en un registro de *streaming*
 
-El programa probado recibe sus propios `HOME`, `USERPROFILE`, `APPDATA`, `LOCALAPPDATA`, `XDG_*` y carpetas temporales, y ninguna otra variable tuya. Las claves de API de tu entorno quedan afuera.
+El programa probado recibe sus propios `HOME`, `USERPROFILE`, `APPDATA`, `LOCALAPPDATA`, `XDG_*` y carpetas temporales. De tu entorno recibe solo lo que el sistema necesita para arrancar un programa, como `PATH`: las claves de API quedan afuera.
 
 ## Opciones
 
@@ -84,7 +84,7 @@ El programa probado recibe sus propios `HOME`, `USERPROFILE`, `APPDATA`, `LOCALA
 
 Se corre con `node canario.mjs mi-herramienta.json`. Si el programa no llama a un modelo, agregá `"provider": false`.
 
-Dos campos opcionales mantienen justo el juicio. `"covers": "/sessions/"` limita la prueba a lo que la promesa dice de verdad. `"documented": { "paths": "/logs/", "source": "…" }` enumera lugares donde el proyecto avisa que guarda datos. Las dos clases de coincidencia se muestran en el informe y no cuentan.
+Dos campos opcionales mantienen justo el juicio. `"covers": "/sessions/"` limita la prueba a lo que la promesa dice de verdad. `"documented": { "paths": "/logs/", "source": "…" }` enumera lugares donde el proyecto avisa que guarda datos. Los dos son expresiones regulares que se comparan con la ruta. Lo que queda fuera de `covers` o adentro de `documented` se muestra en el informe y no cuenta.
 
 **Una receta ejecuta un programa en tu computadora.** Leela antes de correr una que escribió otra persona.
 
@@ -92,7 +92,7 @@ Dos campos opcionales mantienen justo el juicio. `"covers": "/sessions/"` limita
 
 - Un resultado vale para una versión, un sistema y un comando.
 - La corrida B prueba que Canario ve **un** lugar donde el programa escribe, no todos. Un segundo lugar fuera de las carpetas revisadas pasaría de largo.
-- No ve texto cifrado, codificaciones raras, el registro de Windows ni lo que un programa escriba más de un segundo después de terminar.
+- No ve texto cifrado, codificaciones que no figuran arriba, el registro de Windows ni lo que un programa escriba más de un segundo después de terminar.
 - Redirige el modelo, no la red. El programa puede hacer otras conexiones, y Canario no dice nada de lo que un proveedor guarda en sus servidores.
 
 ## Pruebas
@@ -101,7 +101,13 @@ Dos campos opcionales mantienen justo el juicio. `"covers": "/sessions/"` limita
 npm test
 ```
 
-Las pruebas usan un asistente chico que rompe su promesa de diecisiete maneras, y otros que se caen, se cuelgan o escriben donde no se ve. Tres de esas maneras salen de una revisión a ciegas: el revisor leyó solo esta página, escribió ocho fugas y anotó qué esperaba antes de correrlas. Tres pasaron de largo en la versión 0.1. Ahora son parte de las pruebas.
+Las pruebas usan un asistente chico que rompe su promesa de diecisiete maneras, y otros que se caen, se cuelgan o escriben donde no se ve. Pasan en Linux con Node.js 22 y en Windows con Node.js 24. En macOS no se probó.
+
+Además, un segundo agente de IA revisó Canario a ciegas. Leyó solo esta página, escribió sus propios programas y anotó qué esperaba antes de correrlos. De ocho fugas, tres pasaron de largo en la versión 0.1; ahora son parte de las pruebas. En la ronda siguiente, la versión 0.2 encontró seis de seis fugas nuevas y no marcó por error a ninguno de cuatro programas honestos.
+
+## Trabajos parecidos
+
+[gstack](https://github.com/garrytan/gstack) tiene en sus propias pruebas un `secret-sink-harness` que siembra un secreto y lo busca en archivos y salidas. [PrivacyTests.org](https://privacytests.org/) hace algo parecido con navegadores web.
 
 ---
 

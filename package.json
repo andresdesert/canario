@@ -1,6 +1,6 @@
 {
   "name": "canario",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Checks whether a command-line program keeps its promise not to store what you type.",
   "type": "module",
   "private": true,

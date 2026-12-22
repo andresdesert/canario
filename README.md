@@ -31,7 +31,7 @@ Each test is three runs. Every run gets an empty home folder and a new word.
 | `INCONCLUSIVE` | 3 | The test could not tell, and says why |
 | Error | 1 | The program or the recipe could not be used |
 
-These always give `INCONCLUSIVE`: run B finds nothing, the program crashes or runs out of time, the prompt never reaches the fake model, or a file in the folder cannot be opened, such as a zip.
+None of these can end in `KEPT`: run B finds nothing, the program crashes or runs out of time, the prompt never reaches the fake model, or a file cannot be opened, such as a zip. If the word did turn up with the option on, the result is `BROKEN` all the same.
 
 The exit codes make it usable in CI, so a promise that worked last month does not break quietly in an update.
 
@@ -53,7 +53,7 @@ In every file of the temporary home, the working folder and the temporary folder
 - in SQLite, row by row, and in deleted rows that are still in the file
 - words cut short, as in a title, and words split across lines, as in a streaming log
 
-The program under test gets its own `HOME`, `USERPROFILE`, `APPDATA`, `LOCALAPPDATA`, `XDG_*` and temporary folders, and none of your other variables, so API keys in your environment stay out.
+The program under test gets its own `HOME`, `USERPROFILE`, `APPDATA`, `LOCALAPPDATA`, `XDG_*` and temporary folders. From your environment it receives only what the system needs to start a program, such as `PATH`, so API keys stay out.
 
 ## Options
 
@@ -84,7 +84,7 @@ The program under test gets its own `HOME`, `USERPROFILE`, `APPDATA`, `LOCALAPPD
 
 Run it with `node canario.mjs my-tool.json`. For a program that does not call a model, add `"provider": false`.
 
-Two optional fields keep the judgement fair. `"covers": "/sessions/"` limits the test to what the promise really says. `"documented": { "paths": "/logs/", "source": "…" }` lists places where the project openly says it stores data. Both kinds of match are shown in the report and do not count.
+Two optional fields keep the judgement fair. `"covers": "/sessions/"` limits the test to what the promise really says. `"documented": { "paths": "/logs/", "source": "…" }` lists places where the project openly says it stores data. Both are regular expressions tested against the path. Whatever falls outside `covers` or inside `documented` is shown in the report and does not count.
 
 **A recipe runs a program on your computer.** Read it before running one that somebody else wrote.
 
@@ -92,7 +92,7 @@ Two optional fields keep the judgement fair. `"covers": "/sessions/"` limits the
 
 - One result covers one version, one system and one command.
 - Run B proves that Canario sees **one** place where the program writes, not all of them. A second place outside the searched folders would be missed.
-- It does not see encrypted text, unusual encodings, the Windows registry, or what a program writes more than a second after it ends.
+- It does not see encrypted text, encodings that are not listed above, the Windows registry, or what a program writes more than a second after it ends.
 - It redirects the model, not the network. The program can still make other connections, and it says nothing about what a provider keeps on its servers.
 
 ## Tests
@@ -101,7 +101,13 @@ Two optional fields keep the judgement fair. `"covers": "/sessions/"` limits the
 npm test
 ```
 
-The tests use a small assistant that breaks its promise in seventeen ways, and others that crash, hang or write out of sight. Three of those ways come from a blind review: the reviewer read only this page, wrote eight leaks and predicted the results before running them. Three got through version 0.1. They are now part of the tests.
+The tests use a small assistant that breaks its promise in seventeen ways, and others that crash, hang or write out of sight. They pass on Linux with Node.js 22 and on Windows with Node.js 24. macOS has not been tried.
+
+A second AI agent also reviewed Canario blind. It read only this page, wrote its own programs and predicted each result before running them. Of eight leaks, three got through version 0.1; those are now part of the tests. In the next round, version 0.2 caught six out of six new leaks and raised no alarm on four honest programs.
+
+## Related work
+
+[gstack](https://github.com/garrytan/gstack) has a `secret-sink-harness` in its own tests that plants a secret and looks for it in files and output. [PrivacyTests.org](https://privacytests.org/) does something similar for web browsers.
 
 ---
 

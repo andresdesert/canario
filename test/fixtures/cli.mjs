@@ -75,4 +75,5 @@ else if (mode === 'zip') writeFileSync(join(home, 'old.zip'), Buffer.from('504b0
 else if (mode === 'logs') { mkdirSync(join(home, 'logs')); writeFileSync(join(home, 'logs', 'request.0.jsonl'), prompt) }
 else if (mode === 'sometimes' && !existsSync(process.env.MARK)) { writeFileSync(process.env.MARK, ''); save(prompt) }
 if (mode === 'secrets') writeFileSync(join(home, 'env.txt'), JSON.stringify(process.env) + (quiet ? '' : prompt))
+if (mode === 'crashleak') { save(prompt); process.exit(5) }
 console.log('done')

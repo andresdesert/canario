@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url'
 import { newCanary, patterns } from '../src/canary.mjs'
 import { load, names, problems } from '../src/recipe.mjs'
 import { markdown } from '../src/report.mjs'
-import { experiment, findProgram, sortHits } from '../src/run.mjs'
+import { decide, experiment, findProgram, sortHits } from '../src/run.mjs'
 import { canReadSqlite, scan } from '../src/scan.mjs'
 
 const cli = fileURLToPath(new URL('./fixtures/cli.mjs', import.meta.url))
@@ -60,6 +60,7 @@ for (const [mode, [path, how]] of Object.entries(LEAKS)) {
       const hit = r.inside.find(h => h.path === `home/${path}`)
       assert.ok(hit, JSON.stringify(r.inside))
       assert.equal(hit.how, how)
+      if (mode === 'gzip') assert.equal(r.inside.length, 1)
       assert.equal(hit.what, mode === 'reply' ? 'reply' : 'prompt')
       if (mode === 'hidden') assert.deepEqual(hit.rows, { 'messages.the text': 1 })
     }
@@ -85,6 +86,19 @@ for (const [mode, reason] of [['crash', /ended with code 7/], ['silent', /never 
     assert.match(result.why, reason)
   })
 }
+
+test('a program cannot hide a leak by crashing afterwards', async () => {
+  const result = await run('crashleak')
+  assert.equal(result.verdict, 'broken')
+  assert.match(markdown(result), /Problem: it ended with code 5/)
+})
+
+test('a false alarm in the search overrides everything', () => {
+  const clean = { inside: [], blind: [], problem: null }
+  const leak = { ...clean, inside: [{}] }
+  assert.equal(decide([leak, leak, { ...leak, name: 'A2', falseAlarm: true }]).verdict, 'inconclusive')
+  assert.equal(decide([leak, clean, leak]).verdict, 'broken')
+})
 
 test('a file that cannot be read blocks a clean result', async () => {
   const result = await run('zip')

@@ -145,9 +145,8 @@ async function once(recipe, program, provider, { name, option, timeout, settle, 
     const accepted = recipe.exitCodes ?? [0]
     const problem = ran.expired ? 'it did not finish in time'
       : !accepted.includes(ran.code) ? `it ended with code ${ran.code}`
-        : delivered === false ? 'the prompt never reached the provider'
-          : falseAlarm ? 'the search raised a false alarm' : null
-    return { name, option, problem, delivered, ...sortHits(found.hits, recipe), blind: found.blind, files: found.files, after, lastLines: problem ? hide(ran.output, box).trim().slice(-600) : undefined }
+        : delivered === false ? 'the prompt never reached the provider' : null
+    return { name, option, problem, delivered, ...(falseAlarm && { falseAlarm }), ...sortHits(found.hits, recipe), blind: found.blind, files: found.files, after, lastLines: problem ? hide(ran.output, box).trim().slice(-600) : undefined }
   } finally {
     rmSync(box, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 })
   }
@@ -169,12 +168,15 @@ export function checkSearch() {
 
 export function decide(runs) {
   const [first, control, second] = runs
-  const broken = runs.filter(run => run.problem)
-  if (broken.length) return { verdict: 'inconclusive', why: broken.map(run => `${run.name}: ${run.problem}`).join('; ') }
-  if (!control.inside.length) return { verdict: 'inconclusive', why: 'Without the option nothing was found either, so this setup cannot see where the program writes' }
+  const falseAlarm = runs.find(run => run.falseAlarm)
+  if (falseAlarm) return { verdict: 'inconclusive', why: `${falseAlarm.name}: the search raised a false alarm` }
+  // Text on disk with the option on is proof by itself. A later crash does not undo it.
   const leaks = [first, second].filter(run => run.inside.length)
   if (leaks.length === 2) return { verdict: 'broken', why: 'Both runs with the option left the text on disk' }
   if (leaks.length === 1) return { verdict: 'broken', why: `Only run ${leaks[0].name} left the text on disk, so it happens some of the time` }
+  const failed = runs.filter(run => run.problem)
+  if (failed.length) return { verdict: 'inconclusive', why: failed.map(run => `${run.name}: ${run.problem}`).join('; ') }
+  if (!control.inside.length) return { verdict: 'inconclusive', why: 'Without the option nothing was found either, so this setup cannot see where the program writes' }
   if (first.blind.length + second.blind.length) return { verdict: 'inconclusive', why: 'Nothing was found, but some files could not be read' }
   return { verdict: 'kept', why: 'The text was on disk without the option, and not with it' }
 }
@@ -202,4 +204,3 @@ export async function experiment(recipe, { command = recipe.command, timeout = 6
     await provider?.close()
   }
 }
-

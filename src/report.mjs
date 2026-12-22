@@ -35,7 +35,7 @@ export function markdown(result) {
   lines.push('', '## What this does not show', '',
     '- It covers this version, this system and this one command.',
     '- It looks at local files. It says nothing about what a provider keeps.',
-    '- Encrypted text, unusual encodings, the Windows registry and files outside the searched folders are not seen.',
+    '- Encrypted text, unusual encodings, the Windows registry, files outside the searched folders and anything written more than a second after the program ends are not seen.',
     '- Without the option at least one place was visible. That does not prove that every place is.')
   return lines.join('\n') + '\n'
 }
