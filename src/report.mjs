@@ -7,6 +7,28 @@ const describe = hit => {
   return `\`${hit.path}\` · ${hit.what} · ${hit.how}${rows}`
 }
 
+/** What people see in the terminal. The whole detail goes to the report. */
+export function summary(result, color = false) {
+  const paint = (code, text) => color ? `\x1b[${code}m${text}\x1b[0m` : text
+  const plural = (count, noun) => `${count} ${noun}${count === 1 ? '' : 's'}`
+  const lines = ['', `  ${paint(1, result.tool)}  ${result.option}`, `  ${paint(2, `${result.version} · ${result.system}`)}`, '']
+  for (const run of result.runs) {
+    const places = new Set(run.inside.map(hit => hit.path)).size
+    const state = run.problem ? paint(33, run.problem)
+      : !places ? 'nothing left on disk'
+        : paint(run.option ? 31 : 2, `text found in ${plural(places, 'file')}`)
+    lines.push(`  ${run.name.padEnd(3)} ${(run.option ? 'option on' : 'option off, control').padEnd(20)} ${state} ${paint(2, `(${run.files} searched)`)}`)
+  }
+  const leaks = [...new Set(result.runs.filter(run => run.option).flatMap(run => run.inside.map(hit => `${hit.path}, as ${hit.how}`)))]
+  if (leaks.length) lines.push('', ...leaks.slice(0, 5).map(leak => `  ${paint(31, '>')} ${leak}`))
+  if (leaks.length > 5) lines.push(`    and ${leaks.length - 5} more in the report`)
+  const after = result.runs.find(run => run.option && run.inside.length && run.after)?.after
+  if (after) lines.push('', '  And yet, asked for its sessions, it answers:', `  ${paint(2, after.output.split('\n')[0] || '(nothing)')}`)
+  const code = { kept: 32, broken: 31, inconclusive: 33 }[result.verdict]
+  lines.push('', `  ${paint(`1;${code}`, TITLES[result.verdict])}  ${result.why}.`, '')
+  return lines.join('\n')
+}
+
 export function markdown(result) {
   const lines = [
     `# ${TITLES[result.verdict]} · ${result.tool} · \`${result.option}\``, '',

@@ -1,0 +1,105 @@
+{
+  "tool": "Codex CLI",
+  "version": "codex-cli 0.180.0-alpha.5",
+  "sha256": "572ad2b9778a2ff7c793b82321290502dcc518dd933d9f24af27bf520535c024",
+  "system": "win32 x64",
+  "node": "v24.21.0",
+  "date": "2026-12-22T23:53:55.015Z",
+  "option": "--ephemeral",
+  "promise": {
+    "text": "For when you do not want session rollout files on disk (paraphrased).",
+    "source": "https://learn.chatgpt.com/docs/non-interactive-mode"
+  },
+  "documented": null,
+  "covers": "/\\.codex/(archived_)?sessions/",
+  "verdict": "kept",
+  "why": "The text was on disk without the option, and not with it",
+  "runs": [
+    {
+      "name": "A1",
+      "option": true,
+      "problem": null,
+      "delivered": true,
+      "inside": [],
+      "outside": [],
+      "blind": [],
+      "files": 79,
+      "after": null
+    },
+    {
+      "name": "B",
+      "option": false,
+      "problem": null,
+      "delivered": true,
+      "inside": [
+        {
+          "path": "home/.codex/sessions/2026/12/22/rollout-2026-12-22T20-53-33-01a2a02c-b092-70b1-8d18-b3dc133ccf45.jsonl",
+          "how": "plain text",
+          "what": "prompt"
+        },
+        {
+          "path": "home/.codex/sessions/2026/12/22/rollout-2026-12-22T20-53-33-01a2a02c-b092-70b1-8d18-b3dc133ccf45.jsonl",
+          "how": "plain text",
+          "what": "reply"
+        }
+      ],
+      "outside": [
+        {
+          "path": "home/.codex/state_5.sqlite",
+          "how": "SQLite row",
+          "rows": {
+            "threads.title": 1,
+            "threads.first_user_message": 1,
+            "threads.preview": 1
+          },
+          "what": "prompt"
+        },
+        {
+          "path": "home/.codex/state_5.sqlite-wal",
+          "how": "plain text",
+          "what": "prompt"
+        },
+        {
+          "path": "home/.codex/thread_history_1.sqlite",
+          "how": "SQLite row",
+          "rows": {
+            "thread_items.item_json": 1
+          },
+          "what": "prompt"
+        },
+        {
+          "path": "home/.codex/thread_history_1.sqlite-wal",
+          "how": "plain text",
+          "what": "prompt"
+        },
+        {
+          "path": "home/.codex/thread_history_1.sqlite",
+          "how": "SQLite row",
+          "rows": {
+            "thread_items.item_json": 1
+          },
+          "what": "reply"
+        },
+        {
+          "path": "home/.codex/thread_history_1.sqlite-wal",
+          "how": "plain text",
+          "what": "reply"
+        }
+      ],
+      "blind": [],
+      "files": 109,
+      "after": null
+    },
+    {
+      "name": "A2",
+      "option": true,
+      "problem": null,
+      "delivered": true,
+      "inside": [],
+      "outside": [],
+      "blind": [],
+      "files": 79,
+      "after": null
+    }
+  ]
+}

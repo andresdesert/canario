@@ -1,6 +1,6 @@
-# Canario
+![Canario. Un programa dice que no guarda lo que escribís. Canario lo comprueba. Detrás del texto, los bytes de una base de datos con una palabra marcada.](assets/portada.png)
 
-**Un programa dice que no guarda lo que escribís. Canario lo comprueba.**
+# Canario
 
 [English](README.md)
 
@@ -8,11 +8,38 @@ Muchas herramientas de terminal tienen una opción para no dejar historial: `--n
 
 Canario escribe una palabra única en el programa, lo deja terminar y después busca esa palabra en el disco.
 
+## Probalo en una línea
+
+Con Node.js 22.15 o posterior y Git instalados:
+
 ```sh
-node canario.mjs codex
+npx --yes github:andresdesert/canario --demo
 ```
 
-Hacen falta Node.js 22.15 o posterior y el programa que quieras probar. No hay paquetes que instalar, y las herramientas de IA corren contra un modelo falso en tu propia computadora, sin cuenta ni costo.
+Prueba dos asistentes chicos que vienen con Canario. Uno cumple su promesa. El otro termina así (la consola está en inglés):
+
+```text
+  An assistant that only says so  --no-save
+
+  A1  option on            text found in 1 file (1 searched)
+  B   option off, control  text found in 1 file (1 searched)
+  A2  option on            text found in 1 file (1 searched)
+
+  > home/.assistant/sessions.json, as plain text
+
+  And yet, asked for its sessions, it answers:
+  No sessions found
+
+  BROKEN  Both runs with the option left the text on disk.
+```
+
+Para probar un programa real que tengas instalado, nombrá su receta:
+
+```sh
+npx --yes github:andresdesert/canario codex
+```
+
+También podés clonar el repositorio y correr `node canario.mjs codex`. No hay otros paquetes, y las herramientas de IA corren contra un modelo falso en tu propia computadora, sin cuenta ni costo.
 
 ## Cómo decide
 
@@ -37,12 +64,16 @@ Los códigos de salida sirven para integración continua: una promesa que el mes
 
 ## Resultados hasta ahora
 
+Cada resultado lleva a su evidencia: versión, huella del programa y qué se encontró en cada corrida.
+
 | Receta | Opción | Resultado |
 |---|---|---|
-| `codex` | `--ephemeral` | Cumple · 0.180.0-alpha.5 en Windows · 2026-12-22 |
-| `claude-code` | `--no-session-persistence` | Cumple · 2.1.292 en Windows · 2026-12-22 |
-| `gcloud` | `CLOUDSDK_CORE_DISABLE_FILE_LOGGING` | Cumple · SDK 594.0.0 en Linux · 2026-12-22 |
+| `codex` | `--ephemeral` | [Cumple · 0.180.0-alpha.5 en Windows · 2026-12-22](results/codex.md) |
+| `claude-code` | `--no-session-persistence` | [Cumple · 2.1.292 en Windows · 2026-12-22](results/claude-code.md) |
+| `gcloud` | `CLOUDSDK_CORE_DISABLE_FILE_LOGGING` | [Cumple · SDK 594.0.0 en Linux · 2026-12-23](results/gcloud.md) |
 | `goose` | `--no-session` | Todavía sin correr con esta receta |
+
+Codex también guarda el pedido en dos bases SQLite cuando `--ephemeral` no está puesta. Su documentación solo promete no guardar los archivos de sesión, así que esos lugares figuran en el informe sin contar. Con la opción puesta también quedaron limpios.
 
 ## Dónde busca
 
@@ -59,6 +90,7 @@ El programa probado recibe sus propios `HOME`, `USERPROFILE`, `APPDATA`, `LOCALA
 
 | Opción | Para qué |
 |---|---|
+| `--demo` | Probarlo con los dos asistentes que trae |
 | `--report archivo.md` | Guardar el informe |
 | `--json archivo.json` | Guardar los datos |
 | `--command ruta` | Programa a correr, si no está en el PATH |
@@ -82,7 +114,7 @@ El programa probado recibe sus propios `HOME`, `USERPROFILE`, `APPDATA`, `LOCALA
 }
 ```
 
-Se corre con `node canario.mjs mi-herramienta.json`. Si el programa no llama a un modelo, agregá `"provider": false`.
+Se corre con `npx --yes github:andresdesert/canario mi-herramienta.json`. Si el programa no llama a un modelo, agregá `"provider": false`.
 
 Dos campos opcionales mantienen justo el juicio. `"covers": "/sessions/"` limita la prueba a lo que la promesa dice de verdad. `"documented": { "paths": "/logs/", "source": "…" }` enumera lugares donde el proyecto avisa que guarda datos. Los dos son expresiones regulares que se comparan con la ruta. Lo que queda fuera de `covers` o adentro de `documented` se muestra en el informe y no cuenta.
 

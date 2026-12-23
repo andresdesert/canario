@@ -1,0 +1,58 @@
+{
+  "tool": "Google Cloud CLI",
+  "version": "Google Cloud SDK 594.0.0",
+  "sha256": "03d163265c038e9a67b0760ed98de9b5970c4c9d172dbfec03384939d02d4800",
+  "system": "linux x64",
+  "node": "v22.24.0",
+  "date": "2026-12-23T00:07:53.165Z",
+  "option": "CLOUDSDK_CORE_DISABLE_FILE_LOGGING=true",
+  "promise": {
+    "text": "\"If True, gcloud will not store logs to a file.\"",
+    "source": "https://cloud.google.com/sdk/gcloud/reference/config/set"
+  },
+  "documented": null,
+  "covers": null,
+  "verdict": "kept",
+  "why": "The text was on disk without the option, and not with it",
+  "runs": [
+    {
+      "name": "A1",
+      "option": true,
+      "problem": null,
+      "delivered": null,
+      "inside": [],
+      "outside": [],
+      "blind": [],
+      "files": 4,
+      "after": null
+    },
+    {
+      "name": "B",
+      "option": false,
+      "problem": null,
+      "delivered": null,
+      "inside": [
+        {
+          "path": "home/.config/gcloud/logs/2026.12.23/00.07.50.435300.log",
+          "how": "plain text",
+          "what": "prompt"
+        }
+      ],
+      "outside": [],
+      "blind": [],
+      "files": 5,
+      "after": null
+    },
+    {
+      "name": "A2",
+      "option": true,
+      "problem": null,
+      "delivered": null,
+      "inside": [],
+      "outside": [],
+      "blind": [],
+      "files": 4,
+      "after": null
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 {
   "name": "Google Cloud CLI",
   "command": "gcloud",
-  "checked": "Kept · SDK 594.0.0 on Linux · 2026-12-22",
+  "checked": "Kept · SDK 594.0.0 on Linux · 2026-12-23",
   "provider": false,
   "args": ["config", "list", "--filter={{canary}}"],
   "promise": {

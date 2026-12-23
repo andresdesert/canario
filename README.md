@@ -1,6 +1,6 @@
-# Canario
+![Canario. A program says it will not store what you type. Canario checks. Behind the text, the bytes of a database with one word highlighted.](assets/cover.png)
 
-**A program says it will not store what you type. Canario checks.**
+# Canario
 
 [Español](README.es.md)
 
@@ -8,11 +8,38 @@ Many command-line tools have an option for leaving no history: `--no-session`, `
 
 Canario types a unique word into the program, lets it finish, and then searches the disk for that word.
 
+## Try it in one line
+
+With Node.js 22.15 or later and Git installed:
+
 ```sh
-node canario.mjs codex
+npx --yes github:andresdesert/canario --demo
 ```
 
-You need Node.js 22.15 or later and the program you want to test. There are no packages to install, and AI tools run against a fake model on your own computer, with no account and no cost.
+It tests two small assistants that come with Canario. One keeps its promise. The other ends like this:
+
+```text
+  An assistant that only says so  --no-save
+
+  A1  option on            text found in 1 file (1 searched)
+  B   option off, control  text found in 1 file (1 searched)
+  A2  option on            text found in 1 file (1 searched)
+
+  > home/.assistant/sessions.json, as plain text
+
+  And yet, asked for its sessions, it answers:
+  No sessions found
+
+  BROKEN  Both runs with the option left the text on disk.
+```
+
+To test a real program that you have installed, name its recipe:
+
+```sh
+npx --yes github:andresdesert/canario codex
+```
+
+You can also clone the repository and run `node canario.mjs codex`. There are no other packages, and AI tools run against a fake model on your own computer, with no account and no cost.
 
 ## How it decides
 
@@ -37,12 +64,16 @@ The exit codes make it usable in CI, so a promise that worked last month does no
 
 ## Results so far
 
+Each result links to its evidence: version, hash of the program, and what was found in each run.
+
 | Recipe | Option | Result |
 |---|---|---|
-| `codex` | `--ephemeral` | Kept · 0.180.0-alpha.5 on Windows · 2026-12-22 |
-| `claude-code` | `--no-session-persistence` | Kept · 2.1.292 on Windows · 2026-12-22 |
-| `gcloud` | `CLOUDSDK_CORE_DISABLE_FILE_LOGGING` | Kept · SDK 594.0.0 on Linux · 2026-12-22 |
+| `codex` | `--ephemeral` | [Kept · 0.180.0-alpha.5 on Windows · 2026-12-22](results/codex.md) |
+| `claude-code` | `--no-session-persistence` | [Kept · 2.1.292 on Windows · 2026-12-22](results/claude-code.md) |
+| `gcloud` | `CLOUDSDK_CORE_DISABLE_FILE_LOGGING` | [Kept · SDK 594.0.0 on Linux · 2026-12-23](results/gcloud.md) |
 | `goose` | `--no-session` | Not run yet with this recipe |
+
+Codex also keeps the prompt in two SQLite databases when `--ephemeral` is off. Its documentation only promises not to store session files, so those places appear in the report without counting. With the option on, they were clean too.
 
 ## Where it looks
 
@@ -59,6 +90,7 @@ The program under test gets its own `HOME`, `USERPROFILE`, `APPDATA`, `LOCALAPPD
 
 | Option | Use |
 |---|---|
+| `--demo` | Try it on the two assistants that come with it |
 | `--report file.md` | Save the report |
 | `--json file.json` | Save the data |
 | `--command path` | Program to run, if it is not on the PATH |
@@ -82,7 +114,7 @@ The program under test gets its own `HOME`, `USERPROFILE`, `APPDATA`, `LOCALAPPD
 }
 ```
 
-Run it with `node canario.mjs my-tool.json`. For a program that does not call a model, add `"provider": false`.
+Run it with `npx --yes github:andresdesert/canario my-tool.json`. For a program that does not call a model, add `"provider": false`.
 
 Two optional fields keep the judgement fair. `"covers": "/sessions/"` limits the test to what the promise really says. `"documented": { "paths": "/logs/", "source": "…" }` lists places where the project openly says it stores data. Both are regular expressions tested against the path. Whatever falls outside `covers` or inside `documented` is shown in the report and does not count.
 

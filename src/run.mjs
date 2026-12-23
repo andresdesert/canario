@@ -181,7 +181,7 @@ export function decide(runs) {
   return { verdict: 'kept', why: 'The text was on disk without the option, and not with it' }
 }
 
-export async function experiment(recipe, { command = recipe.command, timeout = 60_000, settle = 1000, also = [] } = {}) {
+export async function experiment(recipe, { command = recipe.command, timeout = 60_000, settle = 1000, also = [], tell = () => {} } = {}) {
   const program = findProgram(command)
   if (!program) throw Object.assign(new Error(`Could not find the program: ${command}`), { code: 'NO_PROGRAM' })
   for (const folder of also) if (!existsSync(folder)) throw new Error(`Folder not found: ${folder}`)
@@ -192,7 +192,10 @@ export async function experiment(recipe, { command = recipe.command, timeout = 6
     const asked = await execute(program, recipe.version ?? ['--version'], { cwd: box, env: environment(box, {}), timeout })
     const version = asked.output.trim().split(/\r?\n/).find(Boolean)?.slice(0, 120) ?? 'unknown'
     const runs = []
-    for (const [name, option] of [['A1', true], ['B', false], ['A2', true]]) runs.push(await once(recipe, program, provider, { name, option, timeout, settle, also }))
+    for (const [name, option] of [['A1', true], ['B', false], ['A2', true]]) {
+      tell(name)
+      runs.push(await once(recipe, program, provider, { name, option, timeout, settle, also }))
+    }
     return {
       tool: recipe.name, version, sha256: await sha256(program), system: `${process.platform} ${process.arch}`, node: process.version,
       date: new Date().toISOString(), option: [...Object.entries(recipe.promise.env ?? {}).map(([k, v]) => `${k}=${v}`), ...(recipe.promise.args ?? [])].join(' '),

@@ -7,7 +7,7 @@ import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { newCanary, patterns } from '../src/canary.mjs'
 import { load, names, problems } from '../src/recipe.mjs'
-import { markdown } from '../src/report.mjs'
+import { markdown, summary } from '../src/report.mjs'
 import { decide, experiment, findProgram, sortHits } from '../src/run.mjs'
 import { canReadSqlite, scan } from '../src/scan.mjs'
 
@@ -255,6 +255,23 @@ test('a recipe cannot write outside its own home', async () => {
   await assert.rejects(run('honest', 'chat', { files: { '../../escaped': 'x' } }), /outside its home/)
 })
 
+test('the demo runs from anywhere and shows both endings', inTemp(box => {
+  const { status, stdout, stderr } = spawnSync(process.execPath, [main, '--demo'], { cwd: box, encoding: 'utf8' })
+  assert.equal(status, 0, stderr)
+  assert.equal(stderr, '')
+  assert.match(stdout, /KEPT[\s\S]*No sessions found[\s\S]*BROKEN/)
+  assert.doesNotMatch(stdout, /\x1b|cnr[prnc][0-9a-f]{20}/)
+}))
+
+test('the summary says what happened in each run', async () => {
+  const text = summary(await run('hidden', 'chat', { after: [cli, 'list'] }), false)
+  assert.match(text, /A1 +option on +text found in 1 file/)
+  assert.match(text, /B +option off, control/)
+  assert.match(text, /sessions\.db, as SQLite row/)
+  assert.match(summary(await run('crash')), /A1 +option on +it ended with code 7/)
+  assert.match(summary(await run('hidden'), true), /\x1b\[1;31mBROKEN/)
+})
+
 test('exit codes tell a script what happened', inTemp(box => {
   const code = (...args) => spawnSync(process.execPath, ['--no-warnings', main, ...args], { encoding: 'utf8' })
   const file = (mode, extra) => {
@@ -285,7 +302,14 @@ test('the README is true: its example works and its results match the recipes', 
     for (const name of names()) {
       const row = text.split('\n').find(line => line.startsWith(`| \`${name}\` |`))
       const { checked } = load(name)
-      if (checked.startsWith('Kept')) assert.ok(row.includes(checked.replace('Kept', kept).replace(' on ', kept === 'Kept' ? ' on ' : ' en ')), `${file}: ${name}`)
+      if (checked.startsWith('Kept')) {
+        const evidence = JSON.parse(readFileSync(fileURLToPath(new URL(`../results/${name}.json`, import.meta.url)), 'utf8'))
+        assert.equal(evidence.verdict, 'kept')
+        assert.ok(checked.includes(/[\d.]+\d(-\w+\.\d+)?/.exec(evidence.version)[0]), `${name}: ${evidence.version}`)
+        assert.equal(evidence.date.slice(0, 10), checked.slice(-10))
+        assert.ok(row.includes(`(results/${name}.md)`))
+        assert.ok(row.includes(checked.replace('Kept', kept).replace(' on ', kept === 'Kept' ? ' on ' : ' en ')), `${file}: ${name}`)
+      }
       else assert.match(row, /Not run yet|sin correr/)
     }
   }
