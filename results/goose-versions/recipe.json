@@ -1,0 +1,34 @@
+{
+  "name": "Goose",
+  "command": "goose",
+  "args": [
+    "run",
+    "-q",
+    "{{option}}",
+    "-t",
+    "{{prompt}}"
+  ],
+  "env": {
+    "GOOSE_PROVIDER": "openai",
+    "GOOSE_MODEL": "canario",
+    "OPENAI_HOST": "{{url}}",
+    "OPENAI_API_KEY": "not-a-key",
+    "GOOSE_DISABLE_KEYRING": "true",
+    "GOOSE_PATH_ROOT": "{{home}}/goose"
+  },
+  "promise": {
+    "args": [
+      "--no-session"
+    ],
+    "text": "\"without creating or storing a session file\"",
+    "source": "https://goose-docs.ai/docs/guides/running-tasks"
+  },
+  "documented": {
+    "paths": "/logs/llm_request\\.[^/]*\\.jsonl$",
+    "source": "https://goose-docs.ai/docs/guides/logs"
+  },
+  "after": [
+    "session",
+    "list"
+  ]
+}

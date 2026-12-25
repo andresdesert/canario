@@ -1,7 +1,7 @@
 {
   "name": "Goose",
   "command": "goose",
-  "checked": "Not run yet with this recipe",
+  "checked": "Broken · 1.64.0 on Linux · 2026-12-24",
   "args": ["run", "--no-profile", "-q", "{{option}}", "-t", "{{prompt}}"],
   "env": {
     "GOOSE_PROVIDER": "openai",

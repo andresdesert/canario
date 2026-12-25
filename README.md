@@ -71,9 +71,11 @@ Each result links to its evidence: version, hash of the program, and what was fo
 | `codex` | `--ephemeral` | [Kept · 0.180.0-alpha.5 on Windows · 2026-12-22](results/codex.md) |
 | `claude-code` | `--no-session-persistence` | [Kept · 2.1.292 on Windows · 2026-12-22](results/claude-code.md) |
 | `gcloud` | `CLOUDSDK_CORE_DISABLE_FILE_LOGGING` | [Kept · SDK 594.0.0 on Linux · 2026-12-23](results/gcloud.md) |
-| `goose` | `--no-session` | Not run yet with this recipe |
+| `goose` | `--no-session` | [Broken · 1.64.0 on Linux · 2026-12-24](results/goose.md) |
 
 Codex also keeps the prompt in two SQLite databases when `--ephemeral` is off. Its documentation only promises not to store session files, so those places appear in the report without counting. With the option on, they were clean too.
+
+Goose has not always done this: [1.12.0 did not create `sessions.db` in this test, and 1.13.0 did](results/goose-versions/README.md).
 
 ## Where it looks
 

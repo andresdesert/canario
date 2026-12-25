@@ -1,0 +1,145 @@
+{
+  "tool": "Goose",
+  "version": "1.12.0",
+  "sha256": "a111212934961cb13804cc3b5086e1ed0a87d1119f595d0826867435aa1b9cb9",
+  "system": "linux x64",
+  "node": "v22.24.0",
+  "date": "2026-12-25T00:10:30.017Z",
+  "option": "--no-session",
+  "promise": {
+    "text": "\"without creating or storing a session file\"",
+    "source": "https://goose-docs.ai/docs/guides/running-tasks"
+  },
+  "documented": {
+    "paths": "/logs/llm_request\\.[^/]*\\.jsonl$",
+    "source": "https://goose-docs.ai/docs/guides/logs"
+  },
+  "covers": null,
+  "verdict": "broken",
+  "why": "Both runs with the option left the text on disk",
+  "runs": [
+    {
+      "name": "A1",
+      "option": true,
+      "problem": null,
+      "delivered": true,
+      "inside": [
+        {
+          "path": "home/goose/state/logs/cli/2026-12-25/20261225_001026.log",
+          "how": "plain text",
+          "what": "prompt"
+        }
+      ],
+      "outside": [
+        {
+          "path": "home/goose/state/logs/llm_request.0.jsonl",
+          "how": "plain text",
+          "what": "prompt"
+        },
+        {
+          "path": "home/goose/state/logs/llm_request.0.jsonl",
+          "how": "split across lines",
+          "what": "reply"
+        }
+      ],
+      "blind": [],
+      "files": 4,
+      "after": {
+        "command": "session list",
+        "code": 0,
+        "output": "No sessions found"
+      }
+    },
+    {
+      "name": "B",
+      "option": false,
+      "problem": null,
+      "delivered": true,
+      "inside": [
+        {
+          "path": "home/goose/data/sessions/sessions.db",
+          "how": "SQLite row",
+          "rows": {
+            "messages.content_json": 1
+          },
+          "what": "prompt"
+        },
+        {
+          "path": "home/goose/state/logs/cli/2026-12-25/20261225_001027.log",
+          "how": "plain text",
+          "what": "prompt"
+        },
+        {
+          "path": "home/goose/data/sessions/sessions.db",
+          "how": "SQLite row",
+          "rows": {
+            "sessions.description": 1,
+            "messages.content_json": 1
+          },
+          "what": "reply"
+        }
+      ],
+      "outside": [
+        {
+          "path": "home/goose/state/logs/llm_request.0.jsonl",
+          "how": "plain text",
+          "what": "prompt"
+        },
+        {
+          "path": "home/goose/state/logs/llm_request.1.jsonl",
+          "how": "plain text",
+          "what": "prompt"
+        },
+        {
+          "path": "home/goose/state/logs/llm_request.0.jsonl",
+          "how": "split across lines",
+          "what": "reply"
+        },
+        {
+          "path": "home/goose/state/logs/llm_request.1.jsonl",
+          "how": "plain text",
+          "what": "reply"
+        }
+      ],
+      "blind": [],
+      "files": 6,
+      "after": {
+        "command": "session list",
+        "code": 0,
+        "output": "Available sessions:\n20261225_1 - cnrr124f41dbcf90d0a43caf - 2026-12-25 00:10:27 UTC"
+      }
+    },
+    {
+      "name": "A2",
+      "option": true,
+      "problem": null,
+      "delivered": true,
+      "inside": [
+        {
+          "path": "home/goose/state/logs/cli/2026-12-25/20261225_001028.log",
+          "how": "plain text",
+          "what": "prompt"
+        }
+      ],
+      "outside": [
+        {
+          "path": "home/goose/state/logs/llm_request.0.jsonl",
+          "how": "plain text",
+          "what": "prompt"
+        },
+        {
+          "path": "home/goose/state/logs/llm_request.0.jsonl",
+          "how": "split across lines",
+          "what": "reply"
+        }
+      ],
+      "blind": [],
+      "files": 4,
+      "after": {
+        "command": "session list",
+        "code": 0,
+        "output": "No sessions found"
+      }
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+1.12.0 --no-session · exit 0 · sessions.db does not exist
+1.12.0 (no option) · exit 0 · rows with the marker: 1
+1.12.0 --no-session · exit 0 · sessions.db does not exist
+1.13.0 --no-session · exit 0 · rows with the marker: 1 · session_type [('hidden',)]
+1.13.0 (no option) · exit 0 · rows with the marker: 1 · session_type [('user',)]
+1.13.0 --no-session · exit 0 · rows with the marker: 1 · session_type [('hidden',)]
+1.64.0 --no-session · exit 0 · rows with the marker: 1 · session_type [('hidden',)]
+1.64.0 (no option) · exit 0 · rows with the marker: 1 · session_type [('user',)]
+1.64.0 --no-session · exit 0 · rows with the marker: 1 · session_type [('hidden',)]

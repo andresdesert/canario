@@ -71,9 +71,11 @@ Cada resultado lleva a su evidencia: versión, huella del programa y qué se enc
 | `codex` | `--ephemeral` | [Cumple · 0.180.0-alpha.5 en Windows · 2026-12-22](results/codex.md) |
 | `claude-code` | `--no-session-persistence` | [Cumple · 2.1.292 en Windows · 2026-12-22](results/claude-code.md) |
 | `gcloud` | `CLOUDSDK_CORE_DISABLE_FILE_LOGGING` | [Cumple · SDK 594.0.0 en Linux · 2026-12-23](results/gcloud.md) |
-| `goose` | `--no-session` | Todavía sin correr con esta receta |
+| `goose` | `--no-session` | [No cumple · 1.64.0 en Linux · 2026-12-24](results/goose.md) |
 
 Codex también guarda el pedido en dos bases SQLite cuando `--ephemeral` no está puesta. Su documentación solo promete no guardar los archivos de sesión, así que esos lugares figuran en el informe sin contar. Con la opción puesta también quedaron limpios.
+
+Goose no siempre hizo esto: [en esta prueba, 1.12.0 no creó `sessions.db` y 1.13.0 sí](results/goose-versions/README.md).
 
 ## Dónde busca
 

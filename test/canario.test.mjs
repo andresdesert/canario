@@ -296,19 +296,20 @@ test('exit codes tell a script what happened', inTemp(box => {
 }))
 
 test('the README is true: its example works and its results match the recipes', () => {
-  for (const [file, kept] of [['README.md', 'Kept'], ['README.es.md', 'Cumple']]) {
+  for (const [file, words] of [['README.md', { Kept: 'Kept', Broken: 'Broken', on: 'on' }], ['README.es.md', { Kept: 'Cumple', Broken: 'No cumple', on: 'en' }]]) {
     const text = readFileSync(fileURLToPath(new URL(`../${file}`, import.meta.url)), 'utf8')
     assert.deepEqual(problems(JSON.parse(/```json\n([\s\S]*?)```/.exec(text)[1])), [])
     for (const name of names()) {
       const row = text.split('\n').find(line => line.startsWith(`| \`${name}\` |`))
       const { checked } = load(name)
-      if (checked.startsWith('Kept')) {
+      const verdict = checked.split(' ')[0]
+      if (verdict in words) {
         const evidence = JSON.parse(readFileSync(fileURLToPath(new URL(`../results/${name}.json`, import.meta.url)), 'utf8'))
-        assert.equal(evidence.verdict, 'kept')
+        assert.equal(evidence.verdict, verdict.toLowerCase())
         assert.ok(checked.includes(/[\d.]+\d(-\w+\.\d+)?/.exec(evidence.version)[0]), `${name}: ${evidence.version}`)
         assert.equal(evidence.date.slice(0, 10), checked.slice(-10))
         assert.ok(row.includes(`(results/${name}.md)`))
-        assert.ok(row.includes(checked.replace('Kept', kept).replace(' on ', kept === 'Kept' ? ' on ' : ' en ')), `${file}: ${name}`)
+        assert.ok(row.includes(`[${checked.replace(verdict, words[verdict]).replace(' on ', ` ${words.on} `)}]`), `${file}: ${name}`)
       }
       else assert.match(row, /Not run yet|sin correr/)
     }
