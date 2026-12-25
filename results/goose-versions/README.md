@@ -28,4 +28,4 @@ To repeat it, with [this recipe](recipe.json). It leaves out `--no-profile`, whi
 node canario.mjs results/goose-versions/recipe.json --command path/to/goose --report goose.md
 ```
 
-The runs were done by an AI agent directed by Andrés Simahan, without network access and against a local fake model.
+Investigation initiated and led by Andrés Simahan. An AI agent ran the tests on Linux, without external network access and against a local test provider.
