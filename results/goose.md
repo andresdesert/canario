@@ -1,5 +1,9 @@
 # BROKEN · Goose · `--no-session`
 
+**Scope review for 1.64.0.** This report used the [original recipe](https://github.com/andresdesert/canario/blob/d4d99db969587e6ff4addf2c9e67a7ba6a4ddb43/recipes/goose.json). The [current recipe](../recipes/goose.json) counts only files under `sessions/`. The recorded prompt and reply are both in `messages.content_json` in all three runs. The session database and its write-ahead log account for all four matches per run. The result stands under the revised rule. This is a review of the [saved evidence](goose.json). See the [version comparison](goose-versions/README.md) for the correction affecting 1.12.0.
+
+## Original output
+
 Both runs with the option left the text on disk.
 
 > "without creating or storing a session file"

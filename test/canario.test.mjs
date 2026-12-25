@@ -295,6 +295,54 @@ test('exit codes tell a script what happened', inTemp(box => {
   assert.equal(findProgram('no-such-program-here'), null)
 }))
 
+test('Goose session scope follows the database control and excludes both kinds of log', () => {
+  const archived = file => JSON.parse(readFileSync(new URL('../results/goose-versions/' + file, import.meta.url), 'utf8'))
+  const comparison = archived('recipe.json')
+  assert.deepEqual(problems(comparison), [])
+  assert.equal(load('goose').covers, comparison.covers)
+  const main = JSON.parse(readFileSync(new URL('../results/goose.json', import.meta.url), 'utf8'))
+  for (const run of main.runs) {
+    const { inside, outside } = sortHits([...run.inside, ...run.outside], load('goose'))
+    assert.deepEqual(inside, run.inside)
+    assert.deepEqual(outside, run.outside)
+    assert.deepEqual(new Set(inside.filter(hit => hit.rows?.['messages.content_json']).map(hit => hit.what)), new Set(['prompt', 'reply']))
+  }
+  const direct = readFileSync(new URL('../results/goose-versions/directo-salida.txt', import.meta.url), 'utf8').trim().split(/\r?\n/)
+  assert.equal(direct.length, 9)
+  for (const version of ['1.12.0', '1.13.0', '1.64.0']) {
+    const original = archived(version + '.json')
+    const evidence = direct.filter(line => line.startsWith(version + ' '))
+    assert.equal(evidence.length, 3)
+    assert.equal(original.version, version)
+    assert.deepEqual(original.runs.map(r => r.option), [true, false, true])
+    const reviewed = original.runs.map((run, index) => {
+      assert.equal(run.problem, null)
+      assert.deepEqual(run.blind, [])
+      const line = evidence[index]
+      assert.ok(line.includes(run.option ? '--no-session' : '(sin opcion)'))
+      assert.ok(line.includes('codigo 0'))
+      const all = [...run.inside, ...run.outside]
+      const { inside, outside } = sortHits(all, comparison)
+      const database = inside.filter(h => h.path.endsWith('/sessions/sessions.db') && h.rows?.['messages.content_json'])
+      const stored = all.some(h => h.path.endsWith('/sessions/sessions.db') && h.rows?.['messages.content_json'])
+      assert.equal(stored, !run.option || version !== '1.12.0')
+      assert.ok(line.includes(stored ? 'filas con la marca: 1' : 'no existe sessions.db'))
+      if (version !== '1.12.0') assert.ok(line.includes(run.option ? "'hidden'" : "'user'"))
+      assert.deepEqual(new Set(database.map(h => h.what)), new Set(stored ? ['prompt', 'reply'] : []))
+      assert.equal(inside.length > 0, stored)
+      assert.ok(inside.every(h => h.path.includes('/sessions/')))
+      const excludedLogs = run.inside.filter(h => h.path.includes('/logs/cli/'))
+      assert.deepEqual(inside, run.inside.filter(h => !excludedLogs.includes(h)))
+      assert.equal(excludedLogs.length, version === '1.64.0' ? 0 : 1)
+      assert.ok(outside.some(h => h.path.includes('/logs/llm_request.') && h.what === 'prompt'))
+      assert.ok(outside.every(h => h.path.includes('/logs/')))
+      assert.equal(inside.length + outside.length, all.length)
+      return { ...run, inside, outside }
+    })
+    assert.equal(decide(reviewed).verdict, version === '1.12.0' ? 'kept' : 'broken')
+  }
+})
+
 test('the README is true: its example works and its results match the recipes', () => {
   for (const [file, words] of [['README.md', { Kept: 'Kept', Broken: 'Broken', on: 'on' }], ['README.es.md', { Kept: 'Cumple', Broken: 'No cumple', on: 'en' }]]) {
     const text = readFileSync(fileURLToPath(new URL(`../${file}`, import.meta.url)), 'utf8')

@@ -16,9 +16,6 @@
     "text": "\"without creating or storing a session file\"",
     "source": "https://goose-docs.ai/docs/guides/running-tasks"
   },
-  "documented": {
-    "paths": "/logs/llm_request\\.[^/]*\\.jsonl$",
-    "source": "https://goose-docs.ai/docs/guides/logs"
-  },
+  "covers": "(^|/)sessions/",
   "after": ["session", "list"]
 }

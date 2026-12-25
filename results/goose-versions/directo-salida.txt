@@ -1,0 +1,9 @@
+1.12.0 --no-session · codigo 0 · no existe sessions.db
+1.12.0 (sin opcion) · codigo 0 · filas con la marca: 1
+1.12.0 --no-session · codigo 0 · no existe sessions.db
+1.13.0 --no-session · codigo 0 · filas con la marca: 1 · tipo [('hidden',)]
+1.13.0 (sin opcion) · codigo 0 · filas con la marca: 1 · tipo [('user',)]
+1.13.0 --no-session · codigo 0 · filas con la marca: 1 · tipo [('hidden',)]
+1.64.0 --no-session · codigo 0 · filas con la marca: 1 · tipo [('hidden',)]
+1.64.0 (sin opcion) · codigo 0 · filas con la marca: 1 · tipo [('user',)]
+1.64.0 --no-session · codigo 0 · filas con la marca: 1 · tipo [('hidden',)]
