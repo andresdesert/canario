@@ -8,6 +8,8 @@ Many command-line tools have an option for leaving no history: `--no-session`, `
 
 Canario types a unique word into the program, lets it finish, and then searches the disk for that word.
 
+**A case you can repeat:** on Linux, with `--no-session`, Goose 1.64.0 kept the prompt and the reply in a hidden session that `goose session list` did not show. [See the evidence](results/goose-versions/README.md).
+
 ## Try it in one line
 
 With Node.js 22.15 or later and Git installed:
@@ -20,6 +22,7 @@ It tests two small assistants that come with Canario. One keeps its promise. The
 
 ```text
   An assistant that only says so  --no-save
+  demo assistant 1.0 · linux x64
 
   A1  option on            text found in 1 file (1 searched)
   B   option off, control  text found in 1 file (1 searched)
@@ -75,7 +78,7 @@ Each result links to its evidence: version, hash of the program, and what was fo
 
 Codex also keeps the prompt in two SQLite databases when `--ephemeral` is off. Its documentation only promises not to store session files, so those places appear in the report without counting. With the option on, they were clean too.
 
-Goose has not always done this: [1.12.0 did not create `sessions.db` in this test, and 1.13.0 did](results/goose-versions/README.md).
+With `--no-session`, Goose 1.12.0 did not create `sessions.db`, and 1.13.0 did. [The comparison](results/goose-versions/README.md) shows the three versions tested and what each one left in its logs.
 
 ## Where it looks
 
@@ -137,7 +140,7 @@ npm test
 
 The tests use a small assistant that breaks its promise in seventeen ways, and others that crash, hang or write out of sight. They pass on Linux with Node.js 22 and on Windows with Node.js 24. macOS has not been tried.
 
-A second AI agent also reviewed Canario blind. It read only this page, wrote its own programs and predicted each result before running them. Of eight leaks, three got through version 0.1; those are now part of the tests. In the next round, version 0.2 caught six out of six new leaks and raised no alarm on four honest programs.
+Canario was also evaluated from the outside. An AI tool wrote its own programs without reading the source code, and noted what it expected before running them. Of eight leaks, version 0.1 caught four, called one inconclusive and missed three. Those three are now part of the tests. Version 0.2 caught six out of six new leaks and raised no alarm on four honest programs.
 
 ## Related work
 
@@ -145,4 +148,4 @@ A second AI agent also reviewed Canario blind. It read only this page, wrote its
 
 ---
 
-Directed by [Andrés Simahan](https://andres-simahan.web.app/en.html) and built with AI agents · Apache-2.0
+A project by [Andrés Simahan](https://andres-simahan.web.app/en.html), developed with AI tools · Apache-2.0

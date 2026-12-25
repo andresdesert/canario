@@ -8,6 +8,8 @@ Muchas herramientas de terminal tienen una opción para no dejar historial: `--n
 
 Canario escribe una palabra única en el programa, lo deja terminar y después busca esa palabra en el disco.
 
+**Un caso que podés repetir:** en Linux, con `--no-session`, Goose 1.64.0 conservó el pedido y la respuesta en una sesión oculta que `goose session list` no mostró. [Ver la evidencia, en inglés](results/goose-versions/README.md).
+
 ## Probalo en una línea
 
 Con Node.js 22.15 o posterior y Git instalados:
@@ -20,6 +22,7 @@ Prueba dos asistentes chicos que vienen con Canario. Uno cumple su promesa. El o
 
 ```text
   An assistant that only says so  --no-save
+  demo assistant 1.0 · linux x64
 
   A1  option on            text found in 1 file (1 searched)
   B   option off, control  text found in 1 file (1 searched)
@@ -75,7 +78,7 @@ Cada resultado lleva a su evidencia: versión, huella del programa y qué se enc
 
 Codex también guarda el pedido en dos bases SQLite cuando `--ephemeral` no está puesta. Su documentación solo promete no guardar los archivos de sesión, así que esos lugares figuran en el informe sin contar. Con la opción puesta también quedaron limpios.
 
-Goose no siempre hizo esto: [en esta prueba, 1.12.0 no creó `sessions.db` y 1.13.0 sí](results/goose-versions/README.md).
+Con `--no-session`, Goose 1.12.0 no creó `sessions.db` y 1.13.0 sí. [La comparación](results/goose-versions/README.md) muestra las tres versiones probadas y lo que cada una dejó en sus registros.
 
 ## Dónde busca
 
@@ -137,7 +140,7 @@ npm test
 
 Las pruebas usan un asistente chico que rompe su promesa de diecisiete maneras, y otros que se caen, se cuelgan o escriben donde no se ve. Pasan en Linux con Node.js 22 y en Windows con Node.js 24. En macOS no se probó.
 
-Además, un segundo agente de IA revisó Canario a ciegas. Leyó solo esta página, escribió sus propios programas y anotó qué esperaba antes de correrlos. De ocho fugas, tres pasaron de largo en la versión 0.1; ahora son parte de las pruebas. En la ronda siguiente, la versión 0.2 encontró seis de seis fugas nuevas y no marcó por error a ninguno de cuatro programas honestos.
+Canario también se evaluó desde afuera. Una herramienta de IA escribió sus propios programas sin leer el código, y anotó qué esperaba antes de correrlos. De ocho fugas, la versión 0.1 encontró cuatro, dejó una como no concluyente y no vio tres. Esas tres ahora son parte de las pruebas. La versión 0.2 encontró seis de seis fugas nuevas y no marcó por error a ninguno de cuatro programas honestos.
 
 ## Trabajos parecidos
 
@@ -145,4 +148,4 @@ Además, un segundo agente de IA revisó Canario a ciegas. Leyó solo esta pági
 
 ---
 
-Dirigido por [Andrés Simahan](https://andres-simahan.web.app/) y construido con agentes de IA · Apache-2.0
+Proyecto de [Andrés Simahan](https://andres-simahan.web.app/), desarrollado con herramientas de IA · Apache-2.0
